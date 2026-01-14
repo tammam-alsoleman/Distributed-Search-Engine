@@ -12,7 +12,7 @@ public class FileManager {
 
     public static List<String> getSortedDocumentNames(String directoryPath) {
         File directory = new File(directoryPath);
-        File[] files = directory.listFiles((dir, name) -> name.endsWith(".txt"));
+        File[] files = directory.listFiles(File::isFile);
 
         if (files == null) return List.of();
 
