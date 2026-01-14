@@ -1,7 +1,10 @@
 syntax = "proto3";
 
+option java_package = "com.distributed.search.model";
 option java_multiple_files = true;
-package com.distributed.search.model;
+option java_outer_classname = "SearchProto";
+
+package distributed_search;
 
 // The search service definition.
 service SearchService {
