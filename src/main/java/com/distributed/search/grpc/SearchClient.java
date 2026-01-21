@@ -1,18 +1,22 @@
 package com.distributed.search.grpc;
 import java.net.InetSocketAddress;
-
 import com.distributed.search.model.*;
 import io.grpc.ManagedChannel;
-// انتبه: هذا الـ Import المظلل هو الذي يحل مشكلة الـ NameResolver في الـ Fat JAR
 import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
 import java.util.*;
+
+/**
+ * Acts as the Coordinator Client that manages connections to Workers
+ * and aggregates search results.
+ */
 
 public class SearchClient {
     private final Map<String, SearchServiceGrpc.SearchServiceBlockingStub> stubs = new HashMap<>();
     private final List<ManagedChannel> channels = new ArrayList<>();
-
+    /**
+     * Updates the active worker list and establishes gRPC channels.
+     */
     public void updateWorkers(List<String> workerAddresses) {
-        // إغلاق القنوات القديمة
         for (ManagedChannel channel : channels) {
             channel.shutdownNow();
         }
@@ -21,13 +25,10 @@ public class SearchClient {
 
         for (String address : workerAddresses) {
             try {
-                // تقسيم العنوان يدويًا
                 String[] parts = address.split(":");
                 String host = parts[0];
                 int port = Integer.parseInt(parts[1]);
 
-                // استخدام NettyChannelBuilder.forAddress حصراً
-                // هذا يتجاوز نظام الـ NameResolver تماماً ويمنع خطأ الـ 'unix'
                 ManagedChannel channel = NettyChannelBuilder.forAddress(new InetSocketAddress(host, port))
                         .usePlaintext()
                         .build();
@@ -38,18 +39,20 @@ public class SearchClient {
 
             } catch (Exception e) {
                 System.err.println("Failed to connect to " + address + ": " + e.getMessage());
-                e.printStackTrace(); // مهم: سيظهر مكان رمي الاستثناء بالضبط
+                e.printStackTrace();
             }
         }
     }
-
+    /**
+     * Orchestrates the 2-Phase Distributed Search.
+     */
     public void performSearch(List<String> terms, List<String> allFiles) {
         if (stubs.isEmpty()) {
             System.out.println("No workers available.");
             return;
         }
 
-        // --- Phase 1: Global Stats ---
+        // Phase 1: Aggregate Global Counts
         Map<String, Integer> globalTermCounts = new HashMap<>();
         int filesPerWorker = (int) Math.ceil((double) allFiles.size() / stubs.size());
         int currentFileIndex = 0;

@@ -6,7 +6,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Handles the Leader Election logic using Zookeeper's ephemeral sequential nodes.
+ * Implements the Fault-Tolerant Leader Election using Zookeeper.
+ * Uses Ephemeral Sequential nodes to avoid 'Herd Effect'.
  */
 public class LeaderElection implements Watcher {
     private static final String ELECTION_NAMESPACE = "/election";

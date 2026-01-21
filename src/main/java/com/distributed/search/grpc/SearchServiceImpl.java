@@ -9,6 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Implements gRPC Search Service on the Worker nodes.
+ */
+
 public class SearchServiceImpl extends SearchServiceGrpc.SearchServiceImplBase {
 
     private final String sharedDirectoryPath;
@@ -16,7 +20,9 @@ public class SearchServiceImpl extends SearchServiceGrpc.SearchServiceImplBase {
     public SearchServiceImpl(String sharedDirectoryPath) {
         this.sharedDirectoryPath = sharedDirectoryPath;
     }
-
+    /**
+     * Local Document Frequency Statistics.
+     */
     @Override
     public void getDocumentStats(StatRequest request, StreamObserver<StatResponse> responseObserver) {
         List<String> terms = request.getTermsList();
@@ -32,7 +38,6 @@ public class SearchServiceImpl extends SearchServiceGrpc.SearchServiceImplBase {
         for (String term : terms) {
             int docsWithTerm = 0;
             for (String docName : assignedFiles) {
-                // التعديل هنا: نمرر الـ Path مباشرة كما اقترح الحل الجديد
                 Path filePath = Paths.get(sharedDirectoryPath, docName);
                 List<String> words = TFIDFCalculator.getWordsFromDocument(filePath);
 
@@ -50,7 +55,9 @@ public class SearchServiceImpl extends SearchServiceGrpc.SearchServiceImplBase {
         responseObserver.onNext(response);
         responseObserver.onCompleted();
     }
-
+    /**
+     * Final Scoring using Global IDF received from Coordinator.
+     */
     @Override
     public void getFinalScores(CalculationRequest request, StreamObserver<SearchResponse> responseObserver) {
         List<String> terms = request.getTermsList();
@@ -67,7 +74,6 @@ public class SearchServiceImpl extends SearchServiceGrpc.SearchServiceImplBase {
         for (String docName : assignedFiles) {
             double docScore = 0.0;
 
-            // التعديل هنا أيضاً: نمرر الـ Path
             Path filePath = Paths.get(sharedDirectoryPath, docName);
             List<String> words = TFIDFCalculator.getWordsFromDocument(filePath);
 

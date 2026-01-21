@@ -47,7 +47,6 @@ public class OnElectionAction implements OnElectionCallback {
     @Override
     public void onWorker() {
         try {
-            // نغير الترتيب: نشغل السيرفر أولاً
             boolean started = startGrpcServer();
 
             if (started) {

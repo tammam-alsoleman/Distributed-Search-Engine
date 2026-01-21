@@ -8,28 +8,26 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the mathematical part of the TF-IDF algorithm.
+ * Optimized for performance and cross-language support.
+ */
+
 public class TFIDFCalculator {
 
     /**
-     * تقرأ محتوى الملف وتحوّله إلى قائمة كلمات بشكل آمن
-     * - بدون regex خاطئ
-     * - يدعم Unicode (عربي / إنجليزي)
-     * - لا يرمي Exceptions تكسر gRPC
+     * Reads a file and extracts words (tokens).
+     * Uses ISO_8859_1 encoding to support various legacy text formats.
      */
     public static List<String> getWordsFromDocument(Path filePath) {
         try {
-            // قراءة الملف كنص UTF-8
             String content = Files.readString(filePath, StandardCharsets.ISO_8859_1);
 
-            // أحرف صغيرة
             content = content.toLowerCase(Locale.ROOT);
 
-            // استبدال أي شيء ليس حرفًا أو رقمًا بمسافة
-            // \p{L} = أي حرف (أي لغة)
-            // \p{N} = أي رقم
+            // Regex: keep only letters and numbers (Unicode supported)
             String cleaned = content.replaceAll("[^\\p{L}\\p{N}]+", " ");
 
-            // تقسيم على المسافات
             String[] tokens = cleaned.trim().split("\\s+");
 
             return Arrays.stream(tokens)
@@ -50,7 +48,7 @@ public class TFIDFCalculator {
     }
 
     /**
-     * Term Frequency
+     * Calculates Term Frequency (TF): (Count of term in doc) / (Total words in doc)
      */
     public static double calculateTermFrequency(List<String> words, String term) {
         if (words == null || words.isEmpty()) return 0.0;
@@ -63,7 +61,7 @@ public class TFIDFCalculator {
     }
 
     /**
-     * Inverse Document Frequency
+     * Calculates Inverse Document Frequency (IDF): log10(Total Docs / Docs containing term)
      */
     public static double calculateIdf(int totalDocuments, int documentsWithTerm) {
         if (documentsWithTerm <= 0 || totalDocuments <= 0) return 0.0;
