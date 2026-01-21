@@ -44,7 +44,7 @@ public class OnElectionAction implements OnElectionCallback {
 
         // 1. Start the Internal HTTP API (Running on port + 1000)
         int internalApiPort = port + 1000;
-        leaderInternalWebServer = new CoordinatorWebServer(internalApiPort, searchClient, sharedDirectoryPath);
+        leaderInternalWebServer = new CoordinatorWebServer(internalApiPort, searchClient, sharedDirectoryPath, serviceRegistry);
         leaderInternalWebServer.startServer();
 
         // 2. Register the Internal API address in Zookeeper for the Frontend to see
