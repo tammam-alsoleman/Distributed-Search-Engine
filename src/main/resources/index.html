@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Distributed Engine | Navy Edition</title>
+    <title>Distributed Engine | Smart Search</title>
+
+    <!-- External Resources: FontAwesome for icons and Inter Font for modern typography -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            /* Navy Color Palette */
+            /* Professional Navy Palette */
             --primary-dark: #0f172a;
             --primary-navy: #1e3a8a;
             --accent-blue: #3b82f6;
@@ -25,7 +27,7 @@
             display: flex; flex-direction: column; align-items: center; min-height: 100vh;
         }
 
-        /* Modern Navy Header */
+        /* Header with Navy Gradient */
         header {
             width: 100%;
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-navy) 100%);
@@ -36,18 +38,18 @@
         header h1 { margin: 0; font-size: 2.6rem; font-weight: 700; letter-spacing: -0.5px; }
         header p { opacity: 0.8; font-weight: 300; margin-top: 8px; font-size: 1.1rem; }
 
-        /* Main Search Area */
+        /* Main Container */
         .main-container {
             width: 90%; max-width: 850px; background: white;
             border-radius: 12px; padding: 40px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05);
             margin-bottom: 50px; z-index: 10; border: 1px solid var(--card-border);
         }
 
-        .search-wrapper { display: flex; gap: 12px; margin-bottom: 25px; }
+        .search-wrapper { display: flex; gap: 12px; margin-bottom: 15px; }
 
         input[type="text"] {
             flex: 1; padding: 16px 20px; border: 2px solid var(--card-border); border-radius: 8px;
-            font-size: 1rem; transition: all 0.3s; outline: none; background-color: #ffffff;
+            font-size: 1rem; transition: all 0.3s; outline: none;
         }
 
         input[type="text"]:focus {
@@ -63,15 +65,31 @@
 
         button#searchBtn:hover { background: var(--primary-dark); transform: translateY(-1px); }
 
+        /* Search History Chips */
+        .history-container {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 25px;
+            font-size: 0.85rem; color: var(--text-muted); flex-wrap: wrap;
+        }
+
+        .history-chip {
+            background: #f1f5f9; color: var(--primary-navy); padding: 4px 12px;
+            border-radius: 20px; cursor: pointer; transition: all 0.2s;
+            border: 1px solid #e2e8f0; font-weight: 500;
+        }
+
+        .history-chip:hover { background: var(--primary-navy); color: white; border-color: var(--primary-navy); }
+
+        .clear-history { color: #ef4444; cursor: pointer; font-size: 0.75rem; text-decoration: underline; margin-left: 5px; }
+
         /* Stats Bar */
         .stats-bar {
             display: flex; justify-content: space-between; padding: 14px 20px;
-            background: #f1f5f9; border-radius: 6px; margin-bottom: 25px;
+            background: #f8fafc; border-radius: 6px; margin-bottom: 25px;
             font-size: 0.9rem; color: var(--text-muted); display: none;
             border-left: 4px solid var(--primary-navy);
         }
 
-        /* Results Display */
+        /* Results List & Cards */
         .results-list { display: flex; flex-direction: column; gap: 12px; }
 
         .result-card {
@@ -81,9 +99,7 @@
         }
 
         .result-card:hover {
-            border-color: var(--accent-blue);
-            background-color: #fcfdfe;
-            transform: translateX(5px);
+            border-color: var(--accent-blue); background-color: #fcfdfe; transform: translateX(5px);
         }
 
         .icon-box {
@@ -94,24 +110,20 @@
         .res-content { flex: 1; }
         .res-title { font-weight: 700; color: var(--primary-dark); font-size: 1.05rem; margin-bottom: 4px; }
         .res-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 15px; }
-        .res-score { color: #059669; font-weight: 700; } /* أخضر غامق للنسبة */
+        .res-score { color: #059669; font-weight: 700; }
 
-        /* Pagination Styles */
+        /* Pagination Controls */
         .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 30px; display: none; }
+
         .nav-btn {
             background: white; border: 1px solid var(--card-border); padding: 10px 22px;
             border-radius: 6px; cursor: pointer; font-weight: 600; color: var(--primary-navy); transition: all 0.2s;
         }
-        .nav-btn:hover:not(:disabled) {
-            background: var(--primary-navy); color: white; border-color: var(--primary-navy);
-        }
+        .nav-btn:hover:not(:disabled) { background: var(--primary-navy); color: white; }
         .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* Animations */
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        /* Animation Keyframes */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
         .loader { display: none; border: 3px solid #f3f3f3; border-top: 3px solid var(--primary-navy); border-radius: 50%; width: 25px; height: 25px; animation: spin 1s linear infinite; margin: 20px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -120,47 +132,68 @@
 <body>
 
 <header>
-    <h1><i class="fas fa-server"></i> Distributed Search System</h1>
-    <p>Scaling TF-IDF Algorithm across an Intelligent Cluster</p>
+    <h1><i class="fas fa-server"></i> ClusterSearch</h1>
+    <p>Intelligent Distributed TF-IDF Text Retrieval System</p>
 </header>
 
 <div class="main-container">
+    <!-- Search Input Section -->
     <div class="search-wrapper">
-        <input type="text" id="query" placeholder="Search thousands of documents instantly...">
+        <input type="text" id="query" placeholder="Type keywords to search (e.g., windows drivers)..." onkeypress="if(event.key === 'Enter') newSearch()">
         <button id="searchBtn" onclick="newSearch()">
             <i class="fas fa-bolt"></i> Search
         </button>
     </div>
 
-    <div class="stats-bar" id="statsBar">
-        <span><i class="fas fa-check-circle"></i> Results Found: <strong id="totalRes" style="color:var(--primary-dark)">0</strong></span>
-        <span><i class="fas fa-tachometer-alt"></i> Speed: <strong id="timeTaken" style="color:var(--primary-dark)">0</strong> ms</span>
+    <!-- Search History Tags -->
+    <div class="history-container" id="historyBox">
+        <span>Recent searches:</span>
+        <div id="historyList" style="display: flex; gap: 8px;"></div>
+        <span class="clear-history" onclick="clearHistory()">[Clear]</span>
     </div>
 
+    <!-- Search Statistics Bar -->
+    <div class="stats-bar" id="statsBar">
+        <span><i class="fas fa-check-circle"></i> Results: <strong id="totalRes" style="color:var(--primary-dark)">0</strong></span>
+        <span><i class="fas fa-tachometer-alt"></i> Cluster Latency: <strong id="timeTaken" style="color:var(--primary-dark)">0</strong> ms</span>
+    </div>
+
+    <!-- Feedback Area (Loading / Results / Errors) -->
     <div class="loader" id="loader"></div>
     <div class="results-list" id="results"></div>
 
+    <!-- Navigation Area (Next / Previous Page) -->
     <div class="pagination" id="pagination">
         <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">Previous</button>
-        <span id="pageInfo" style="font-weight: 600; font-size: 0.9rem; color: var(--text-muted);">Page 1</span>
+        <span id="pageInfo" style="font-weight: 600; color: var(--text-muted);">Page 1</span>
         <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Next</button>
     </div>
 </div>
 
 <script>
-    let allResults = [];
-    let currentPage = 1;
-    const pageSize = 10;
+    let allResults = [];      // Stores the full result set from server
+    let currentPage = 1;      // Current page tracker
+    const pageSize = 10;      // Items to show per page
 
+    // Initialize UI
+    document.addEventListener('DOMContentLoaded', renderHistory);
+
+    /**
+     * Resets the search state and triggers a new search
+     */
     async function newSearch() {
-        currentPage = 1;
-        await performSearch();
-    }
-
-    async function performSearch() {
         const query = document.getElementById('query').value.trim();
         if (!query) return;
 
+        saveToHistory(query);
+        currentPage = 1;
+        await performSearch(query);
+    }
+
+    /**
+     * Communicates with the Frontend HTTP API to get results from the Leader
+     */
+    async function performSearch(query) {
         const resultsDiv = document.getElementById('results');
         const loader = document.getElementById('loader');
         const statsBar = document.getElementById('statsBar');
@@ -174,18 +207,20 @@
         const startTime = performance.now();
 
         try {
+            // Forward query to our FrontendApplication Java server
             const response = await fetch(`/api/search?query=${encodeURIComponent(query)}`);
-            if (!response.ok) throw new Error("Leader node unresponsive");
+            if (!response.ok) throw new Error("Leader node did not respond.");
 
             allResults = await response.json();
             const endTime = performance.now();
 
+            // Update stats
             document.getElementById('totalRes').innerText = allResults.length;
             document.getElementById('timeTaken').innerText = (endTime - startTime).toFixed(0);
 
             loader.style.display = "none";
             statsBar.style.display = "flex";
-            render();
+            render(); // Draw the current page
         } catch (e) {
             loader.style.display = "none";
             resultsDiv.innerHTML = `<div style="text-align:center; color:#dc2626; padding:20px;">
@@ -193,6 +228,9 @@
         }
     }
 
+    /**
+     * Renders a specific page of results (10 at a time)
+     */
     function render() {
         const resultsDiv = document.getElementById('results');
         const start = (currentPage - 1) * pageSize;
@@ -200,11 +238,12 @@
 
         resultsDiv.innerHTML = "";
         if (allResults.length === 0) {
-            resultsDiv.innerHTML = "<p style='text-align:center; color:gray;'>No relevant documents found.</p>";
+            resultsDiv.innerHTML = "<p style='text-align:center; color:gray;'>No relevant documents found in the cluster.</p>";
             return;
         }
 
         pageData.forEach((item, idx) => {
+            // Handle both Protobuf (with _) and standard JSON field names
             const name = item.documentName_ || item.documentName || "Unknown";
             const score = item.score_ || item.score || 0;
 
@@ -214,17 +253,57 @@
                     <div class="res-content">
                         <div class="res-title">Document #${name}</div>
                         <div class="res-meta">
-                            <span>Rank: <strong>${start + idx + 1}</strong></span>
-                            <span>Relativity: <span class="res-score">${(score * 100).toFixed(4)}%</span></span>
+                            <span>Global Rank: <strong>${start + idx + 1}</strong></span>
+                            <span>Relativity Score: <span class="res-score">${(score * 100).toFixed(4)}%</span></span>
                         </div>
                     </div>
                 </div>`;
         });
 
+        // Update Pagination Controls
         document.getElementById('pagination').style.display = "flex";
         document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${Math.ceil(allResults.length / pageSize)}`;
         document.getElementById('prevBtn').disabled = (currentPage === 1);
         document.getElementById('nextBtn').disabled = (start + pageSize >= allResults.length);
+    }
+
+    /**
+     * Handles search history logic using localStorage
+     */
+    function saveToHistory(query) {
+        let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+        history = history.filter(item => item !== query); // Remove duplicates
+        history.unshift(query); // Add to front
+        localStorage.setItem('searchHistory', JSON.stringify(history.slice(0, 5))); // Keep last 5
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+
+        list.innerHTML = "";
+        if(history.length === 0) {
+            document.getElementById('historyBox').style.display = "none";
+            return;
+        }
+
+        document.getElementById('historyBox').style.display = "flex";
+        history.forEach(item => {
+            const chip = document.createElement('span');
+            chip.className = 'history-chip';
+            chip.innerText = item;
+            chip.onclick = () => {
+                document.getElementById('query').value = item;
+                newSearch();
+            };
+            list.appendChild(chip);
+        });
+    }
+
+    function clearHistory() {
+        localStorage.removeItem('searchHistory');
+        renderHistory();
     }
 
     function changePage(step) {
