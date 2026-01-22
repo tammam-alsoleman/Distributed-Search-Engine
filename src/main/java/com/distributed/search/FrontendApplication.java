@@ -21,7 +21,7 @@ import java.nio.file.Paths;
 import java.util.concurrent.Executors;
 
 public class FrontendApplication implements Watcher {
-    private static final String ZOOKEEPER_ADDRESS = "192.168.39.250:2181"; // Use your ZK IP
+    private static final String ZOOKEEPER_ADDRESS = "192.168.233.250:2181"; // Use your ZK IP
     private static final int PORT = 8080; // Main Web Port
     private final LeaderHttpRegistry leaderHttpRegistry;
     private final HttpClient httpClient;
@@ -112,7 +112,7 @@ public class FrontendApplication implements Watcher {
                 // Send headers first (200 OK, 0 means chunked/unknown length)
                 exchange.sendResponseHeaders(200, 0);
 
-                is.transferTo(os); // Copy data directly
+                is.transferTo(os); // send data directly
                 os.flush();
             }
 

@@ -50,7 +50,9 @@ public class SearchClient {
         if (stubs.isEmpty()) {
             return Collections.emptyList();
         }
+
         long startTime = System.currentTimeMillis();
+
         // Phase 1: Aggregate Global Counts
         Map<String, Integer> globalTermCounts = new HashMap<>();
         int filesPerWorker = (int) Math.ceil((double) allFiles.size() / stubs.size());
@@ -62,10 +64,7 @@ public class SearchClient {
             if (count <= 0) break;
 
             StatRequest request = StatRequest.newBuilder()
-                    .addAllTerms(terms)
-                    .setStartIndex(currentFileIndex)
-                    .setCount(count)
-                    .build();
+                    .addAllTerms(terms).setStartIndex(currentFileIndex).setCount(count).build();
             try {
                 StatResponse response = stubs.get(address).getDocumentStats(request);
                 response.getTermToDocumentCountMap().forEach((term, docCount) ->
@@ -85,26 +84,40 @@ public class SearchClient {
         // --- Phase 2: Final Scoring ---
         List<SearchResponse.DocumentResult> finalResults = new ArrayList<>();
         currentFileIndex = 0;
+
+        // Helper variables to track the winning node (for the single log line)
+        String bestWorkerNode = "None";
+        double highestScoreFound = -1.0;
+
         for (String address : workerList) {
             int count = Math.min(filesPerWorker, allFiles.size() - currentFileIndex);
             if (count <= 0) break;
 
             CalculationRequest request = CalculationRequest.newBuilder()
-                    .addAllTerms(terms)
-                    .putAllGlobalIdfs(globalIdfs)
-                    .setStartIndex(currentFileIndex)
-                    .setCount(count)
-                    .build();
+                    .addAllTerms(terms).putAllGlobalIdfs(globalIdfs)
+                    .setStartIndex(currentFileIndex).setCount(count).build();
             try {
                 SearchResponse response = stubs.get(address).getFinalScores(request);
-                finalResults.addAll(response.getResultsList());
+                List<SearchResponse.DocumentResult> resultsFromWorker = response.getResultsList();
+
+                // Logic to identify the node with the top result
+                for (SearchResponse.DocumentResult res : resultsFromWorker) {
+                    if (res.getScore() > highestScoreFound) {
+                        highestScoreFound = res.getScore();
+                        bestWorkerNode = address;
+                    }
+                }
+                finalResults.addAll(resultsFromWorker);
             } catch (Exception e) { System.err.println("Worker " + address + " Phase 2 error"); }
             currentFileIndex += count;
         }
+
         long endTime = System.currentTimeMillis();
-        System.out.println(">>> Distributed Search took: " + (endTime - startTime) + " ms");
-        // --- return the sorted list ---
         finalResults.sort((a, b) -> Double.compare(b.getScore(), a.getScore()));
+
+        System.out.println(String.format(">>> SEARCH LOG: Best result from [%s] | Score: [%.6f] | Cluster Latency: [%d ms]",
+                bestWorkerNode, highestScoreFound, (endTime - startTime)));
+
         return finalResults;
     }
 }
